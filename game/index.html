@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crumbleworks — Physics Sandbox</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <aside id="toolbar">
+    <h1>CRUMBLEWORKS</h1>
+    <p class="tagline">a physics sandbox</p>
+
+    <section>
+      <h2>Tool</h2>
+      <div class="btn-grid" id="tool-buttons">
+        <button data-tool="drag" class="tool active" title="Drag bodies and fling them (D)">&#9995; Drag</button>
+        <button data-tool="spawn" class="tool" title="Click to drop the chosen shape (S)">&#10010; Spawn</button>
+        <button data-tool="ramp" class="tool" title="Drag on the canvas to draw a solid beam (R)">&#8725; Beam</button>
+        <button data-tool="erase" class="tool" title="Click a body or beam to remove it (E)">&#9003; Erase</button>
+        <button data-tool="bomb" class="tool" title="Click to detonate an explosion (B)">&#10042; Bomb</button>
+      </div>
+    </section>
+
+    <section id="spawn-options">
+      <h2>Shape</h2>
+      <div class="btn-grid" id="shape-buttons">
+        <button data-shape="circle" class="shape active">Circle</button>
+        <button data-shape="box" class="shape">Box</button>
+        <button data-shape="plank">Plank</button>
+        <button data-shape="pentagon">Pentagon</button>
+        <button data-shape="hexagon">Hexagon</button>
+        <button data-shape="triangle">Triangle</button>
+      </div>
+      <label class="slider-row">Size
+        <input type="range" id="size-slider" min="14" max="64" value="30">
+        <span id="size-value">30</span>
+      </label>
+    </section>
+
+    <section>
+      <h2>Material</h2>
+      <div class="btn-grid" id="material-buttons">
+        <button data-material="wood" class="material active"><span class="swatch wood"></span>Wood</button>
+        <button data-material="stone" class="material"><span class="swatch stone"></span>Stone</button>
+        <button data-material="rubber" class="material"><span class="swatch rubber"></span>Rubber</button>
+        <button data-material="ice" class="material"><span class="swatch ice"></span>Ice</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>World</h2>
+      <div class="btn-grid">
+        <button id="gravity-toggle">&#11015; Gravity: On</button>
+        <button id="pause-toggle">&#10073;&#10073; Pause</button>
+        <button id="step-once">Step &#9654;</button>
+        <button id="clear-all">&#128465; Clear</button>
+      </div>
+      <label class="slider-row">Gravity
+        <input type="range" id="gravity-slider" min="0" max="2000" value="1000">
+        <span id="gravity-value">1000</span>
+      </label>
+      <label class="slider-row">Blast
+        <input type="range" id="blast-slider" min="120" max="420" value="240">
+        <span id="blast-value">240</span>
+      </label>
+    </section>
+
+    <section>
+      <h2>Scenes</h2>
+      <div class="btn-grid" id="scene-buttons">
+        <button data-scene="tower">Tower</button>
+        <button data-scene="pyramid">Pyramid</button>
+        <button data-scene="dominoes">Dominoes</button>
+        <button data-scene="wrecking">Wrecking Ball</button>
+        <button data-scene="ramprun">Ramp Run</button>
+        <button data-scene="rain">Shape Rain</button>
+      </div>
+    </section>
+
+    <section id="stats">
+      <div><span>Bodies</span><strong id="stat-bodies">0</strong></div>
+      <div><span>Beams</span><strong id="stat-beams">0</strong></div>
+      <div><span>FPS</span><strong id="stat-fps">60</strong></div>
+      <div class="chaos"><span>Chaos</span>
+        <div class="meter"><div id="chaos-fill"></div></div>
+      </div>
+    </section>
+
+    <p class="help">
+      Drag to grab &amp; fling. Scroll changes spawn size.<br>
+      Keys: D/S/R/E/B tools, Space pause, G gravity, C clear.
+    </p>
+  </aside>
+  <main id="stage-wrap">
+    <canvas id="stage" width="1280" height="800"></canvas>
+    <div id="banner" class="hidden"></div>
+  </main>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
