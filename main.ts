@@ -59,6 +59,87 @@ try {
   process.exitCode = 1;
 }
 
+// ---- entry integrity manifest ------------------------------------------------
+// Authored for the Crumbleworks entry, after the kit's own builder above: the
+// dossier says what the entry claims to be; this section proves the hand-in on
+// disk is that entry. It checks every screenshot shots.json names against the
+// copy that was handed in, then hashes the whole handed-in tree (SHA-256) into
+// a manifest folded into dossier.json, so anyone can re-hash the files they
+// received and compare, without trusting this program's word for it.
+
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+
+interface ManifestEntry {
+  path: string;
+  bytes: number;
+  sha256: string;
+}
+
+/** Every plain file under `root`, in path order, with its size and the SHA-256 of its bytes. */
+function hashTree(root: string, label: string): ManifestEntry[] {
+  const entries: ManifestEntry[] = [];
+  const walk = (rel: string): void => {
+    for (const e of readdirSync(rel === '' ? root : join(root, rel), { withFileTypes: true })) {
+      const path = rel === '' ? e.name : `${rel}/${e.name}`;
+      if (e.isDirectory()) walk(path);
+      else if (e.isFile()) {
+        const bytes = readFileSync(join(root, path));
+        entries.push({ path: `${label}/${path}`, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') });
+      }
+    }
+  };
+  walk('');
+  return entries.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+}
+
+/**
+ * shots.json is the screenshot plan the entry was built to: each file it names must exist beside
+ * main.ts, must have reached the handed-in copy at the same byte size, and must sit under the
+ * screenshot cap the scorer enforces. One line per problem found; an empty list is a clean pass.
+ */
+function screenshotProblems(): string[] {
+  const problems: string[] = [];
+  const cap = caps.screenshots?.max_bytes ?? 262144;
+  const plan = JSON.parse(readFileSync(join(here, 'shots.json'), 'utf8')) as { shots: { file: string }[] };
+  for (const shot of plan.shots) {
+    const source = join(here, shot.file);
+    const handedIn = join(out, shot.file);
+    if (!existsSync(source)) {
+      problems.push(`${shot.file}: named in shots.json but missing beside main.ts`);
+    } else if (!existsSync(handedIn)) {
+      problems.push(`${shot.file}: missing from the handed-in copy`);
+    } else {
+      const sourceBytes = lstatSync(source).size;
+      const handedBytes = lstatSync(handedIn).size;
+      if (sourceBytes !== handedBytes) problems.push(`${shot.file}: handed-in copy is ${handedBytes} bytes, the source is ${sourceBytes}`);
+      if (sourceBytes > cap) problems.push(`${shot.file}: ${sourceBytes} bytes is over the ${cap}-byte screenshot cap`);
+    }
+  }
+  return problems;
+}
+
+// Runs only when the dossier was written: a refused entry has nothing to prove yet.
+if (!process.exitCode && existsSync(join(out, 'dossier.json'))) {
+  const problems = screenshotProblems();
+  if (problems.length > 0) {
+    console.error(['Crumbleworks: screenshot verification failed:', ...problems.map((p) => `  ${p}`)].join('\n'));
+    process.exitCode = 1;
+  } else {
+    const dossierPath = join(out, 'dossier.json');
+    const dossier = JSON.parse(readFileSync(dossierPath, 'utf8')) as Record<string, unknown>;
+    const manifest = [...hashTree(join(out, 'game'), 'game'), ...hashTree(join(out, 'screenshots'), 'screenshots')];
+    dossier.manifest = { algorithm: 'sha256', files: manifest };
+    const text = JSON.stringify(dossier, null, 2);
+    if (Buffer.byteLength(text) <= DOSSIER_MAX_BYTES) {
+      writeFileSync(dossierPath, text);
+      console.log(`Crumbleworks: integrity manifest folded into dossier.json (${manifest.length} files hashed).`);
+    } else {
+      console.log('Crumbleworks: the manifest would push dossier.json over its cap; the dossier stands as built.');
+    }
+  }
+}
+
 // ---- dossier refusals: this block is the same in every make.fun game and app kit's main.ts ----
 
 /**
