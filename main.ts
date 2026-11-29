@@ -1,3 +1,10 @@
+// Crumbleworks — a physics sandbox game with a hand-written 2D rigid-body engine.
+// Entry for make.fun's "Build the best physics sandbox game" bounty
+// (competition best-physics-sandbox-game-20261129-0300): everything under game/
+// is original work written for this entry — the impulse-based engine with
+// face-clipping polygon contacts, the six preset scenes, the canvas renderer
+// with per-material textures, and the toolbar UI. This header and the log line
+// in the try block below were added by the author when handing the entry in.
 // A working best-game-01 entry (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and
@@ -43,6 +50,7 @@ try {
     join(out, 'dossier.json'),
     buildDossier(out, caps),
   );
+  console.log('Crumbleworks: dossier.json written — physics sandbox entry handed in.');
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
